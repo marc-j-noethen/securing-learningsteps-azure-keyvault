@@ -1,62 +1,61 @@
-In dieser Phase des **LearningSteps**-Projekts besteht Ihr Ziel darin, Ihre Anwendung von einer Standard-HTTP-Bereitstellung auf eine sichere, produktionsreife HTTPS-Umgebung umzustellen. Dazu gehört die Absicherung der Daten während der Übertragung sowie die Gewährleistung, dass die sensiblen Komponenten Ihrer Sicherheitskonfiguration nicht in der Anwendung selbst gespeichert werden.
+In this phase of the **LearningSteps** project, your objective is to migrate your application from a standard HTTP deployment to a secure, production-ready HTTPS environment. This involves securing data in transit and ensuring that sensitive elements of your security configuration are not stored within the application itself.
 
 <aside>
 📌
 
-Sie können diese Herausforderung gerne auf eigene Faust angehen. Wenn Sie eine angeleitete Vorgehensweise bevorzugen, können Sie zunächst die folgenden Übungen absolvieren:
+You are welcome to tackle this challenge on your own. If you prefer a guided approach, you can start by completing the following exercises:
 
 1.  https://learn.microsoft.com/en-us/azure/key-vault/general/quick-create-portal
 2.  https://microsoftlearning.github.io/SC-300-Identity-and-Access-Administrator/Instructions/Labs/Lab_16_UsingAzureKeyVaultForManagedIdentities.html
 </aside>
 
-## Ziele
+## Objectives
 
-- **Transportsicherheit:** Stellen Sie sicher, dass auf die Anwendung ausschließlich über eine sichere HTTPS-Verbindung zugegriffen werden kann.
-- **Von Key Vault verwaltete Geheimnisse:** Zentralisieren Sie die Verwaltung von Geheimnissen und Zertifikaten, die für die sichere Kommunikation erforderlich sind, in einem dedizierten Tresor.
+- **Transport security:** Ensure that the application can only be accessed via a secure HTTPS connection.
+- **Key Vault-managed secrets:** Centralise the management of secrets and certificates required for secure communication in a dedicated vault.
 
-## **Von Key Vault verwaltete Geheimnisse**
+## **Key Vault-managed secrets**
 
-Um eine geheimnisfreie Konfiguration zu erreichen, müssen Sie entscheiden, was in Ihren Key Vault verschoben werden soll.
+To achieve a secret-free configuration, you must decide what to move to your Key Vault.
 
-### Erforderlich
+### Required
 
-- **SSL/TLS-Zertifikat:** Für diese Phase müssen Sie ein **selbstsigniertes Zertifikat** verwenden. Dieses Zertifikat und der zugehörige private Schlüssel sollten vom Vault verwaltet werden, um HTTPS zu ermöglichen.
+- **SSL/TLS certificate:** For this phase, you must use a **self-signed certificate**. This certificate and its associated private key should be managed by the vault to enable HTTPS.
 
 ### Optional
 
-Wenn Sie die Anwendung weiter absichern möchten, versuchen Sie, auch Folgendes zu verwalten:
+If you wish to further secure the application, consider managing the following as well:
 
-- **Datenbankverbindungszeichenfolgen**
-- **API-Schlüssel:** Alle von der Anwendung verwendeten Geheimnisse von Drittanbietern.
+- **Database connection strings**
+- **API keys:** All third-party secrets used by the application.
 
-## 2. Anforderungen
+## 2. Requirements
 
-### A. Endpunktsicherheit (HTTPS)
+### A. Endpoint security (HTTPS)
 
-Ihre Anwendung muss über eine sichere Verbindung mit SSL/TLS erreichbar sein.
+Your application must be accessible via a secure connection using SSL/TLS.
 
-- **Selbstsigniertes Zertifikat:** Generieren und verwenden Sie ein selbstsigniertes Zertifikat. Dies vermeidet die Komplexität einer öffentlichen Zertifizierungsstelle und demonstriert gleichzeitig den HTTPS-Handshake.
-- **Erfolgskriterium:** Der Aufruf der `https://`-Version Ihrer Website zeigt eine sichere Verbindung an. *Hinweis: Bei der Verwendung selbstsignierter Zertifikate ist eine „Datenschutzwarnung“ zu erwarten und akzeptabel.*
+- **Self-signed certificate:** Generate and use a self-signed certificate. This avoids the complexity of a public certificate authority whilst demonstrating the HTTPS handshake.
+- **Success criterion:** Calling the `https://` version of your website indicates a secure connection. *Note: When using self-signed certificates, a ‘security warning’ is to be expected and is acceptable.*
 
-### B. Verwaltung externer Geheimnisse und Zertifikate
+### B. Managing external secrets and certificates
 
-Sensible Daten müssen von Ihrem Anwendungscode und den lokalen Konfigurationsdateien entkoppelt werden.
+Sensitive data must be decoupled from your application code and local configuration files.
 
-- **Anforderung:** Richten Sie einen Tresor ein, um Ihre Sicherheitsressourcen zu speichern. Ihre Anwendung sollte diese Ressourcen zur Laufzeit aus dem Tresor abrufen.
-- **Erfolgskriterium:** In Ihrem Quellcode sind keine sensiblen Zertifikate oder privaten Schlüssel vorhanden; diese werden extern im Tresor verwaltet.
+- **Requirement:** Set up a vault to store your security resources. Your application should retrieve these resources from the vault at runtime.
+- **Success criterion:** No sensitive certificates or private keys are present in your source code; these are managed externally in the vault.
 
-### C. Identitätsbasierter Zugriff
+### C. Identity-based access
 
-Der Zugriff auf den Tresor muss über die eigene Dienstidentität der Anwendung erfolgen.
+Access to the vault must be via the application’s own service identity.
 
-- **Anforderung:** Implementieren Sie einen Mechanismus (z. B. **Managed Identity**), bei dem der Webanwendung auf Basis ihrer eigenen Identität spezifische Berechtigungen für den Zugriff auf den Tresor gewährt werden.
-- **Erfolgskriterium:** Die Anwendung ruft Assets erfolgreich aus dem Tresor ab, ohne ein fest codiertes Geheimnis oder einen API-Schlüssel zur Authentifizierung zu verwenden.
+- **Requirement:** Implement a mechanism (e.g. **Managed Identity**) whereby the web application is granted specific permissions to access the vault based on its own identity.
+- **Success criterion:** The application successfully retrieves assets from the vault without using a hard-coded secret or an API key for authentication.
 
-## 3. Überprüfung und Einreichung
+## 3. Review and Submission
 
-Legen Sie Nachweise für Folgendes vor:
+Provide evidence of the following:
 
-1. **HTTPS-Zugriff:** Ein Screenshot Ihres Browsers, der über eine `https://`-URL auf die Anwendung zugreift.
-2. **Vault-Konfiguration:** Nachweis, dass Ihre Sicherheitsressourcen (Zertifikate oder Schlüssel) in Ihrem verwalteten Vault gespeichert sind.
-3. **Identität & Zugriff:** Nachweis, dass der Anwendungsidentität die Berechtigungen „Secret User“ oder „Certificate User“ für den Vault erteilt wurden.
-
+1. **HTTPS access:** A screenshot of your browser accessing the application via a `https://` URL.
+2. **Vault configuration:** Evidence that your security resources (certificates or keys) are stored in your managed Vault.
+3. **Identity & access:** Evidence that the application identity has been granted ‘Secret User’ or ‘Certificate User’ permissions for the Vault.
